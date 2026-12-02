@@ -13,6 +13,9 @@ const schema = z.object({
   email: z.string().email("Enter a valid email"),
   phone: z.string().optional(),
   message: z.string().min(10, "Message must be at least 10 characters"),
+  // Honeypot: hidden from people, bots tend to fill it. Web3Forms drops
+  // submissions where it is checked.
+  botcheck: z.boolean().optional(),
 });
 
 export default function ContactForm() {
@@ -40,6 +43,7 @@ export default function ContactForm() {
           email: formData.email,
           phone: formData.phone ?? "",
           message: formData.message,
+          botcheck: formData.botcheck ?? false,
           subject: "New enquiry from JM Purefoods website",
         }),
       });
@@ -66,6 +70,15 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      {/* Honeypot for spam bots — hidden from people and screen readers */}
+      <input
+        {...register("botcheck")}
+        type="checkbox"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       {/* Name + Email row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
